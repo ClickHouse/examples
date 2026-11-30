@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
+import { Inter } from "next/font/google";
+import { ClickHouseLogo } from "@/components/clickhouse-logo";
+import { githubUrl } from "@/lib/links";
 import "./globals.css";
+
+const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Vercel + ClickHouse Postgres",
@@ -12,9 +17,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" className={inter.className}>
       <body>
-        <main>{children}</main>
+        <main>
+          <ClickHouseLogo />
+          {children}
+          <footer>
+            <a href="https://clickhouse.com/docs">Docs</a>
+            <a href="https://clickhouse.com/slack">Community Slack</a>
+            <a href={githubUrl}>GitHub</a>
+          </footer>
+        </main>
       </body>
     </html>
   );

@@ -1,4 +1,5 @@
 import { addTodoAction, deleteTodoAction, toggleTodoAction } from "./actions";
+import { deployUrl } from "@/lib/links";
 import { getPool } from "@/lib/postgres";
 import { readTodos } from "@/lib/todos";
 import { maxTitleLength } from "@/lib/validation";
@@ -29,28 +30,80 @@ export default async function Page() {
 
   return (
     <>
-      <h1>Todos</h1>
-      <form action={addTodoAction}>
-        <input name="title" maxLength={maxTitleLength} required />
-        <button type="submit">Add</button>
-      </form>
-      <p className="total">{total}</p>
-      <p>{done} done</p>
-      <ul>
-        {latest.map((todo) => (
-          <li key={todo.id}>
-            <form action={toggleTodoAction}>
-              <input type="hidden" name="id" value={todo.id} />
-              <button type="submit">{todo.done ? "Undo" : "Done"}</button>
-            </form>
-            <span>{todo.title}</span>
-            <form action={deleteTodoAction}>
-              <input type="hidden" name="id" value={todo.id} />
-              <button type="submit">Delete</button>
-            </form>
-          </li>
-        ))}
-      </ul>
+      <section className="hero">
+        <h1>Vercel with ClickHouse Postgres</h1>
+        <p className="lead">
+          Add, complete and delete todos. Every change is a Postgres
+          transaction.
+        </p>
+        <div className="actions">
+          <a className="button" href={deployUrl}>
+            Deploy to Vercel
+          </a>
+          <span className="badge">Database connected</span>
+        </div>
+      </section>
+
+      <div className="grid">
+        <section className="card">
+          <h2>New todo</h2>
+          <form className="add" action={addTodoAction}>
+            <input
+              name="title"
+              placeholder="What needs doing?"
+              maxLength={maxTitleLength}
+              autoComplete="off"
+              required
+            />
+            <button type="submit">Add</button>
+          </form>
+          <div className="counts">
+            <div>
+              <p className="total">{total}</p>
+              <p className="label">Total</p>
+            </div>
+            <div>
+              <p className="total">{done}</p>
+              <p className="label">Done</p>
+            </div>
+          </div>
+        </section>
+
+        <section className="card">
+          <h2>Latest todos</h2>
+          {latest.length === 0 ? (
+            <p className="empty">Nothing yet. Add your first todo.</p>
+          ) : (
+            <ul className="todos">
+              {latest.map((todo) => (
+                <li key={todo.id} className={todo.done ? "todo done" : "todo"}>
+                  <form action={toggleTodoAction}>
+                    <input type="hidden" name="id" value={todo.id} />
+                    <button
+                      type="submit"
+                      className="toggle"
+                      aria-label={
+                        todo.done ? "Mark as not done" : "Mark as done"
+                      }
+                    >
+                      {todo.done ? "\u2713" : ""}
+                    </button>
+                  </form>
+                  <span className="title" title={todo.title}>
+                    {todo.title}
+                  </span>
+                  <form action={deleteTodoAction}>
+                    <input type="hidden" name="id" value={todo.id} />
+                    <button type="submit" className="delete">
+                      Delete
+                    </button>
+                  </form>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
     </>
   );
 }
