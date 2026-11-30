@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 import { getClient } from "@/lib/clickhouse";
-import { deployUrl, githubUrl } from "@/lib/links";
+import { deployUrl } from "@/lib/links";
 import { readStats, recordVisit } from "@/lib/page-views";
 
 export const dynamic = "force-dynamic";
@@ -50,7 +50,6 @@ export default async function Page() {
           <a className="button" href={deployUrl}>
             Deploy to Vercel
           </a>
-          <a href={githubUrl}>View on GitHub →</a>
           <span className="badge">Database connected</span>
         </div>
       </section>
