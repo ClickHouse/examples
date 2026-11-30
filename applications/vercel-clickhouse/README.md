@@ -1,0 +1,57 @@
+# Vercel and ClickHouse Cloud: a Next.js page view counter
+
+A minimal Next.js 16 (App Router) app that deploys to Vercel with a ClickHouse Cloud service provisioned through the ClickHouse integration in the Vercel Marketplace. On each request it records the visit in a `page_views` table and shows the total, views per minute for the last 10 minutes and the latest visits, using the official [`@clickhouse/client`](https://clickhouse.com/docs/integrations/javascript).
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FClickHouse%2Fexamples%2Ftree%2Fmain%2Fapplications%2Fvercel-clickhouse&project-name=vercel-clickhouse&repository-name=vercel-clickhouse&products=%5B%7B%22type%22%3A%22integration%22%2C%22protocol%22%3A%22storage%22%2C%22integrationSlug%22%3A%22clickhouse%22%2C%22productSlug%22%3A%22clickhouse%22%7D%5D)
+
+**[Start a ClickHouse Cloud free trial with $300 in credits](https://clickhouse.com/cloud)**
+
+## What the Deploy button does
+
+1. Clones this folder into a new repository in your GitHub account.
+2. Provisions a ClickHouse Cloud service through the Vercel Marketplace integration.
+3. Creates the Vercel project and injects `CLICKHOUSE_HOST`, `CLICKHOUSE_USER` and `CLICKHOUSE_PASSWORD` as environment variables.
+
+If you deploy without the integration, the page shows a "Connect the ClickHouse integration" message instead of failing.
+
+## Run it locally
+
+```bash
+npm install
+cp .env.example .env.local   # fill in your service's host, user and password
+npm run dev
+```
+
+Open http://localhost:3000. `CLICKHOUSE_HOST` is the full URL of the service, for example `https://abc.us-east-1.aws.clickhouse.cloud:8443`.
+
+## How it works
+
+The page ([`src/app/page.tsx`](src/app/page.tsx)) is a dynamic Server Component. On every request [`recordVisit`](src/lib/page-views.ts) runs three steps:
+
+| Step | ClickHouse call |
+| --- | --- |
+| Create the table | `CREATE TABLE IF NOT EXISTS page_views (ts DateTime64(3) DEFAULT now64(3), path String, user_agent String) ENGINE = MergeTree ORDER BY ts` |
+| Record the visit | `insert` with `format: 'JSONEachRow'` |
+| Show the stats | `count()`, views per minute over the last 10 minutes and the 5 latest rows, with `{name:Type}` query parameters |
+
+- [`src/lib/config.ts`](src/lib/config.ts) reads the three environment variables and returns `null` when one is missing.
+- [`src/lib/clickhouse.ts`](src/lib/clickhouse.ts) holds the module-level client.
+- [`src/app/error.tsx`](src/app/error.tsx) is the error boundary shown when ClickHouse is unreachable or a query fails.
+
+## Stack
+
+| Layer | Choice |
+| --- | --- |
+| Framework | Next.js 16.4.6 (App Router, Server Components) |
+| Runtime | Node.js 24.x |
+| Database | ClickHouse Cloud |
+| Client | `@clickhouse/client` 1.25.0 |
+| Provisioning | ClickHouse integration in the Vercel Marketplace |
+
+## Tests
+
+```bash
+npm test
+```
+
+This type-checks the project and runs the unit tests for the configuration reader.
