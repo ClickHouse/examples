@@ -27,46 +27,65 @@ export default async function Page() {
   await recordVisit(client, userAgent);
   const stats = await readStats(client);
 
+  const viewsByMinute = new Map(
+    stats.perMinute.map((row) => [row.minute, row.views]),
+  );
+  const now = Date.now();
+  const minutes = Array.from({ length: 10 }, (_, i) => {
+    const minute = new Date(now - (9 - i) * 60_000).toISOString().slice(11, 16);
+    return { minute, views: viewsByMinute.get(minute) ?? 0 };
+  });
+  const maxViews = Math.max(1, ...minutes.map((row) => row.views));
+
   return (
     <>
-      <h1>Page views</h1>
-      <p className="total">{stats.total}</p>
+      <h1>Vercel with ClickHouse Cloud</h1>
+      <p className="lead">
+        Every page view is written to ClickHouse and read back on the same
+        request.
+      </p>
+      <span className="badge">Database connected</span>
 
-      <h2>Views per minute, last 10 minutes</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>Minute (UTC)</th>
-            <th>Views</th>
-          </tr>
-        </thead>
-        <tbody>
-          {stats.perMinute.map((row) => (
-            <tr key={row.minute}>
-              <td>{row.minute}</td>
-              <td>{row.views}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <section className="card">
+        <h2>Page views</h2>
+        <p className="total">{stats.total}</p>
+      </section>
 
-      <h2>Latest views</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>Time (UTC)</th>
-            <th>User agent</th>
-          </tr>
-        </thead>
-        <tbody>
-          {stats.latest.map((row, i) => (
-            <tr key={i}>
-              <td>{row.time}</td>
-              <td>{row.user_agent}</td>
-            </tr>
+      <section className="card">
+        <h2>Views per minute, last 10 minutes (UTC)</h2>
+        <div className="chart">
+          {minutes.map((row) => (
+            <div key={row.minute} className="column">
+              <span className="count">{row.views}</span>
+              <div
+                className="bar"
+                style={{ height: `${(row.views / maxViews) * 100}%` }}
+              />
+              <span className="minute">{row.minute}</span>
+            </div>
           ))}
-        </tbody>
-      </table>
+        </div>
+      </section>
+
+      <section className="card">
+        <h2>Latest views</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Time (UTC)</th>
+              <th>User agent</th>
+            </tr>
+          </thead>
+          <tbody>
+            {stats.latest.map((row, i) => (
+              <tr key={i}>
+                <td className="mono">{row.time}</td>
+                <td>{row.user_agent}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
     </>
   );
 }

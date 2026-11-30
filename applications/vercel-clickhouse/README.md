@@ -4,6 +4,8 @@ A minimal Next.js 16 (App Router) app that deploys to Vercel with a ClickHouse C
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FClickHouse%2Fexamples%2Ftree%2Fmain%2Fapplications%2Fvercel-clickhouse&project-name=vercel-clickhouse&repository-name=vercel-clickhouse&products=%5B%7B%22type%22%3A%22integration%22%2C%22protocol%22%3A%22storage%22%2C%22integrationSlug%22%3A%22clickhouse%22%2C%22productSlug%22%3A%22clickhouse%22%7D%5D)
 
+![The page view counter on ClickHouse Cloud](./docs/home.png)
+
 **[Start a ClickHouse Cloud free trial with $300 in credits](https://clickhouse.com/cloud)**
 
 ## What the Deploy button does
