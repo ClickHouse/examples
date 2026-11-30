@@ -54,7 +54,7 @@ export async function readTodos(pool: Pool) {
     ),
     pool.query<Todo>(
       `SELECT id::text, title, done FROM todos
-       ORDER BY id DESC LIMIT ${listLimit}`,
+       ORDER BY todos.id DESC LIMIT ${listLimit}`,
     ),
   ]);
 
