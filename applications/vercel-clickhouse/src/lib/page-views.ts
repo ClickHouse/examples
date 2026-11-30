@@ -1,58 +1,52 @@
 import type { ClickHouseClient } from "@clickhouse/client";
 
-export type MinuteCount = { minute: string; views: number };
-export type LatestView = { ts: string; path: string; user_agent: string };
-export type Stats = {
-  total: number;
-  perMinute: MinuteCount[];
-  latest: LatestView[];
-};
+type MinuteCount = { minute: string; views: number };
+type LatestView = { time: string; user_agent: string };
 
 export async function recordVisit(
   client: ClickHouseClient,
-  visit: { path: string; userAgent: string },
-): Promise<Stats> {
+  userAgent: string,
+): Promise<void> {
   await client.command({
     query: `CREATE TABLE IF NOT EXISTS page_views (
-      ts DateTime64(3) DEFAULT now64(3),
-      path String,
+      ts DateTime64(3, 'UTC') DEFAULT now64(3),
       user_agent String
     ) ENGINE = MergeTree ORDER BY ts`,
   });
   await client.insert({
     table: "page_views",
-    values: [{ path: visit.path, user_agent: visit.userAgent }],
+    values: [{ user_agent: userAgent }],
     format: "JSONEachRow",
   });
+}
 
+export async function readStats(client: ClickHouseClient) {
   const [total, perMinute, latest] = await Promise.all([
     client
       .query({
-        query: "SELECT count() AS total FROM page_views",
+        query: "SELECT toUInt32(count()) AS total FROM page_views",
         format: "JSONEachRow",
       })
-      .then((r) => r.json<{ total: string }>()),
+      .then((r) => r.json<{ total: number }>()),
     client
       .query({
         query: `SELECT formatDateTime(toStartOfMinute(ts), '%H:%i') AS minute,
                        toUInt32(count()) AS views
                 FROM page_views
-                WHERE ts >= now() - INTERVAL {minutes:UInt32} MINUTE
+                WHERE ts >= toStartOfMinute(now()) - INTERVAL 9 MINUTE
                 GROUP BY toStartOfMinute(ts)
                 ORDER BY toStartOfMinute(ts)`,
-        query_params: { minutes: 10 },
         format: "JSONEachRow",
       })
       .then((r) => r.json<MinuteCount>()),
     client
       .query({
-        query: `SELECT formatDateTime(ts, '%Y-%m-%d %H:%i:%S') AS ts, path, user_agent
-                FROM page_views ORDER BY ts DESC LIMIT {limit:UInt32}`,
-        query_params: { limit: 5 },
+        query: `SELECT formatDateTime(ts, '%Y-%m-%d %H:%i:%S') AS time, user_agent
+                FROM page_views ORDER BY ts DESC LIMIT 5`,
         format: "JSONEachRow",
       })
       .then((r) => r.json<LatestView>()),
   ]);
 
-  return { total: Number(total[0]?.total ?? 0), perMinute, latest };
+  return { total: total[0].total, perMinute, latest };
 }

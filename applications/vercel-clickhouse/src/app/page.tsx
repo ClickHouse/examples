@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 import { getClient } from "@/lib/clickhouse";
-import { recordVisit } from "@/lib/page-views";
+import { readStats, recordVisit } from "@/lib/page-views";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +24,8 @@ export default async function Page() {
   }
 
   const userAgent = (await headers()).get("user-agent") ?? "";
-  const stats = await recordVisit(client, { path: "/", userAgent });
+  await recordVisit(client, userAgent);
+  const stats = await readStats(client);
 
   return (
     <>
@@ -54,15 +55,13 @@ export default async function Page() {
         <thead>
           <tr>
             <th>Time (UTC)</th>
-            <th>Path</th>
             <th>User agent</th>
           </tr>
         </thead>
         <tbody>
-          {stats.latest.map((row) => (
-            <tr key={`${row.ts}-${row.user_agent}`}>
-              <td>{row.ts}</td>
-              <td>{row.path}</td>
+          {stats.latest.map((row, i) => (
+            <tr key={i}>
+              <td>{row.time}</td>
               <td>{row.user_agent}</td>
             </tr>
           ))}
