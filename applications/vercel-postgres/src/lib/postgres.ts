@@ -1,7 +1,8 @@
 import { attachDatabasePool } from "@vercel/functions";
 import { Pool, type PoolConfig } from "pg";
 
-let pool: Pool | undefined;
+// On globalThis so `next dev` hot reloads reuse the pool instead of opening another.
+const cache = globalThis as typeof globalThis & { postgresPool?: Pool };
 
 export function readConfig(
   env: Record<string, string | undefined> = process.env,
@@ -27,8 +28,10 @@ export function readConfig(
 export function getPool(): Pool | null {
   const config = readConfig();
   if (!config) return null;
+  let pool = cache.postgresPool;
   if (!pool) {
     pool = new Pool(config);
+    cache.postgresPool = pool;
     // An idle client error would otherwise be an uncaught exception.
     pool.on("error", (err) => console.error("Postgres pool error:", err.message));
     attachDatabasePool(pool);
