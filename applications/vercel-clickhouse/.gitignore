@@ -4,6 +4,5 @@ next-env.d.ts
 *.tsbuildinfo
 .env*
 !.env.example
-.deployment/
-.clickhouse/
+.vercel/
 .DS_Store
