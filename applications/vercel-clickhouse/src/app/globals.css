@@ -1,0 +1,37 @@
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: #151515;
+  color: #f4f4f4;
+}
+
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 48px 24px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 24px;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 6px 8px;
+  border-bottom: 1px solid #414141;
+}
+
+code {
+  background: #2a2a2a;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+
+.total {
+  font-size: 48px;
+  font-weight: 700;
+  margin: 0 0 24px;
+}
