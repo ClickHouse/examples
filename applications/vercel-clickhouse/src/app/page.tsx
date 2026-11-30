@@ -1,13 +1,12 @@
 import { headers } from "next/headers";
 import { getClient } from "@/lib/clickhouse";
-import { readConfig } from "@/lib/config";
 import { recordVisit } from "@/lib/page-views";
 
 export const dynamic = "force-dynamic";
 
 export default async function Page() {
-  const config = readConfig();
-  if (!config) {
+  const client = getClient();
+  if (!client) {
     return (
       <>
         <h1>Connect the ClickHouse integration</h1>
@@ -25,7 +24,7 @@ export default async function Page() {
   }
 
   const userAgent = (await headers()).get("user-agent") ?? "";
-  const stats = await recordVisit(getClient(config), { path: "/", userAgent });
+  const stats = await recordVisit(client, { path: "/", userAgent });
 
   return (
     <>

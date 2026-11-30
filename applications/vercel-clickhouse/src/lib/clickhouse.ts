@@ -1,14 +1,28 @@
-import { createClient, type ClickHouseClient } from "@clickhouse/client";
-import type { ClickHouseConfig } from "./config";
+import {
+  createClient,
+  type ClickHouseClient,
+  type ClickHouseClientConfigOptions,
+} from "@clickhouse/client";
 
 let client: ClickHouseClient | undefined;
 
-export function getClient(config: ClickHouseConfig): ClickHouseClient {
-  client ??= createClient({
-    url: config.url,
-    username: config.username,
-    password: config.password,
-    request_timeout: 10_000,
-  });
+export function readConfig(
+  env: Record<string, string | undefined> = process.env,
+): ClickHouseClientConfigOptions | null {
+  const { CLICKHOUSE_HOST, CLICKHOUSE_USER, CLICKHOUSE_PASSWORD } = env;
+  if (!CLICKHOUSE_HOST || !CLICKHOUSE_USER || !CLICKHOUSE_PASSWORD) return null;
+  return {
+    url: CLICKHOUSE_HOST,
+    username: CLICKHOUSE_USER,
+    password: CLICKHOUSE_PASSWORD,
+    // An idle ClickHouse Cloud service takes a while to wake up.
+    request_timeout: 60_000,
+  };
+}
+
+export function getClient(): ClickHouseClient | null {
+  const config = readConfig();
+  if (!config) return null;
+  client ??= createClient(config);
   return client;
 }

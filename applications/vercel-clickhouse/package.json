@@ -11,7 +11,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "next typegen && tsc --noEmit && node --import tsx --test tests/*.test.ts"
+    "test": "next typegen && tsc --noEmit && node --import tsx --test tests/unit/*.test.ts"
   },
   "dependencies": {
     "@clickhouse/client": "1.25.0",
