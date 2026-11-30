@@ -14,9 +14,13 @@ body {
 }
 
 main {
-  max-width: 760px;
+  max-width: 1080px;
+  min-height: 100vh;
+  box-sizing: border-box;
   margin: 0 auto;
-  padding: 64px 24px 32px;
+  padding: 40px 24px 24px;
+  display: flex;
+  flex-direction: column;
 }
 
 a {
@@ -27,7 +31,7 @@ h1 {
   font-size: 44px;
   line-height: 1.1;
   letter-spacing: -0.02em;
-  margin: 32px 0 16px;
+  margin: 28px 0 12px;
 }
 
 h2 {
@@ -56,6 +60,49 @@ h2 {
   margin: 0 0 24px;
 }
 
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+}
+
+.actions a {
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.button,
+button {
+  display: inline-block;
+  padding: 12px 24px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--yellow);
+  color: #000;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.actions .button {
+  color: #000;
+  font-weight: 600;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 32px 0;
+}
+
+@media (max-width: 800px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .badge {
   display: inline-block;
   padding: 6px 14px;
@@ -67,7 +114,7 @@ h2 {
 }
 
 .card {
-  margin-top: 24px;
+  min-width: 0;
   padding: 24px;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -77,16 +124,17 @@ h2 {
 
 .total {
   font-size: 56px;
+  line-height: 1;
   font-weight: 700;
   color: var(--yellow);
-  margin: 0;
+  margin: 0 0 24px;
 }
 
 .chart {
   display: flex;
   align-items: flex-end;
   gap: 8px;
-  height: 160px;
+  height: 120px;
 }
 
 .column {
@@ -128,8 +176,22 @@ th {
   font-weight: 500;
 }
 
-.mono {
+table {
+  table-layout: fixed;
+}
+
+.time {
+  width: 170px;
+}
+
+.mono,
+.truncate {
   white-space: nowrap;
+}
+
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 code,
@@ -143,21 +205,10 @@ code {
   border-radius: 4px;
 }
 
-button {
-  padding: 10px 20px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--yellow);
-  color: #000;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
 footer {
   display: flex;
   gap: 24px;
-  margin-top: 48px;
+  margin-top: auto;
   padding-top: 24px;
   border-top: 1px solid var(--border);
   font-size: 14px;

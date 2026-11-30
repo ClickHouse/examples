@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import { getClient } from "@/lib/clickhouse";
+import { deployUrl, githubUrl } from "@/lib/links";
 import { readStats, recordVisit } from "@/lib/page-views";
 
 export const dynamic = "force-dynamic";
@@ -39,53 +40,62 @@ export default async function Page() {
 
   return (
     <>
-      <h1>Vercel with ClickHouse Cloud</h1>
-      <p className="lead">
-        Every page view is written to ClickHouse and read back on the same
-        request.
-      </p>
-      <span className="badge">Database connected</span>
-
-      <section className="card">
-        <h2>Page views</h2>
-        <p className="total">{stats.total}</p>
-      </section>
-
-      <section className="card">
-        <h2>Views per minute, last 10 minutes (UTC)</h2>
-        <div className="chart">
-          {minutes.map((row) => (
-            <div key={row.minute} className="column">
-              <span className="count">{row.views}</span>
-              <div
-                className="bar"
-                style={{ height: `${(row.views / maxViews) * 100}%` }}
-              />
-              <span className="minute">{row.minute}</span>
-            </div>
-          ))}
+      <section className="hero">
+        <h1>Vercel with ClickHouse Cloud</h1>
+        <p className="lead">
+          Every page view is written to ClickHouse and read back on the same
+          request.
+        </p>
+        <div className="actions">
+          <a className="button" href={deployUrl}>
+            Deploy to Vercel
+          </a>
+          <a href={githubUrl}>View on GitHub →</a>
+          <span className="badge">Database connected</span>
         </div>
       </section>
 
-      <section className="card">
-        <h2>Latest views</h2>
-        <table>
-          <thead>
-            <tr>
-              <th>Time (UTC)</th>
-              <th>User agent</th>
-            </tr>
-          </thead>
-          <tbody>
-            {stats.latest.map((row, i) => (
-              <tr key={i}>
-                <td className="mono">{row.time}</td>
-                <td>{row.user_agent}</td>
-              </tr>
+      <div className="grid">
+        <section className="card">
+          <h2>Page views</h2>
+          <p className="total">{stats.total}</p>
+          <h2>Per minute, last 10 minutes (UTC)</h2>
+          <div className="chart">
+            {minutes.map((row) => (
+              <div key={row.minute} className="column">
+                <span className="count">{row.views}</span>
+                <div
+                  className="bar"
+                  style={{ height: `${(row.views / maxViews) * 100}%` }}
+                />
+                <span className="minute">{row.minute}</span>
+              </div>
             ))}
-          </tbody>
-        </table>
-      </section>
+          </div>
+        </section>
+
+        <section className="card">
+          <h2>Latest views</h2>
+          <table>
+            <thead>
+              <tr>
+                <th className="time">Time (UTC)</th>
+                <th>User agent</th>
+              </tr>
+            </thead>
+            <tbody>
+              {stats.latest.map((row, i) => (
+                <tr key={i}>
+                  <td className="mono">{row.time}</td>
+                  <td className="truncate" title={row.user_agent}>
+                    {row.user_agent}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      </div>
     </>
   );
 }
