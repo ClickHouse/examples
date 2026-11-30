@@ -17,6 +17,8 @@ export function readConfig(
     password: CLICKHOUSE_PASSWORD,
     // An idle ClickHouse Cloud service takes a while to wake up.
     request_timeout: 60_000,
+    // Reads on any Cloud replica see the visit this request just inserted.
+    clickhouse_settings: { select_sequential_consistency: "1" },
   };
 }
 

@@ -12,6 +12,8 @@ export async function recordVisit(
       ts DateTime64(3, 'UTC') DEFAULT now64(3),
       user_agent String
     ) ENGINE = MergeTree ORDER BY ts`,
+    // Respond only once the table exists, so the insert below can't race it.
+    clickhouse_settings: { wait_end_of_query: 1 },
   });
   await client.insert({
     table: "page_views",

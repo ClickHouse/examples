@@ -14,6 +14,7 @@ test("all variables set returns the client config", () => {
     username: "default",
     password: "secret",
     request_timeout: 60_000,
+    clickhouse_settings: { select_sequential_consistency: "1" },
   });
 });
 
