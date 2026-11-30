@@ -17,25 +17,24 @@ If you deploy without the integration, the page shows a "Connect the ClickHouse 
 ## Run it locally
 
 ```bash
-npm install
-cp .env.example .env.local   # fill in your service's host, user and password
+npm ci
+npx vercel link
+npx vercel env pull .env.local   # values from the Vercel project the Deploy button created
 npm run dev
 ```
 
-Open http://localhost:3000. `CLICKHOUSE_HOST` is the full URL of the service, for example `https://abc.us-east-1.aws.clickhouse.cloud:8443`.
+To use your own ClickHouse service instead, run `cp .env.example .env.local` and fill in its host, user and password. `CLICKHOUSE_HOST` is the full URL of the service, for example `https://abc.us-east-1.aws.clickhouse.cloud:8443`.
+
+Open http://localhost:3000.
 
 ## How it works
 
-The page ([`src/app/page.tsx`](src/app/page.tsx)) is a dynamic Server Component. On every request [`recordVisit`](src/lib/page-views.ts) runs three steps:
+The page ([`src/app/page.tsx`](src/app/page.tsx)) is a dynamic Server Component. On every request it records the visit and reads the stats, using the functions in [`src/lib/page-views.ts`](src/lib/page-views.ts):
 
-| Step | ClickHouse call |
-| --- | --- |
-| Create the table | `CREATE TABLE IF NOT EXISTS page_views (ts DateTime64(3) DEFAULT now64(3), path String, user_agent String) ENGINE = MergeTree ORDER BY ts` |
-| Record the visit | `insert` with `format: 'JSONEachRow'` |
-| Show the stats | `count()`, views per minute over the last 10 minutes and the 5 latest rows, with `{name:Type}` query parameters |
+1. `recordVisit` creates the `page_views` table if it does not exist, then inserts one row with the visitor's user agent (`format: 'JSONEachRow'`).
+2. `readStats` runs three queries: the total number of views, views per minute for the last 10 minutes and the 5 latest views.
 
-- [`src/lib/config.ts`](src/lib/config.ts) reads the three environment variables and returns `null` when one is missing.
-- [`src/lib/clickhouse.ts`](src/lib/clickhouse.ts) holds the module-level client.
+- [`src/lib/clickhouse.ts`](src/lib/clickhouse.ts) reads the three environment variables (`null` when one is missing) and holds the module-level client.
 - [`src/app/error.tsx`](src/app/error.tsx) is the error boundary shown when ClickHouse is unreachable or a query fails.
 
 ## Stack
