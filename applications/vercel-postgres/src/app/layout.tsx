@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Vercel + ClickHouse Postgres",
-  description: "A Next.js page view counter on ClickHouse Managed Postgres.",
+  description: "A Next.js todo list on ClickHouse Managed Postgres.",
 };
 
 export default function RootLayout({

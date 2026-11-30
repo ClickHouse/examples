@@ -1,6 +1,7 @@
-import { headers } from "next/headers";
+import { addTodoAction, deleteTodoAction, toggleTodoAction } from "./actions";
 import { getPool } from "@/lib/postgres";
-import { readStats, recordVisit } from "@/lib/page-views";
+import { readTodos } from "@/lib/todos";
+import { maxTitleLength } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
 
@@ -9,7 +10,7 @@ export default async function Page() {
   if (!pool) {
     return (
       <>
-        <h1>Connect the Postgres integration</h1>
+        <h1>Connect ClickHouse Postgres</h1>
         <p>
           Install ClickHouse from the Vercel Marketplace, add a Postgres
           service and connect it to this project. It sets{" "}
@@ -24,32 +25,32 @@ export default async function Page() {
     );
   }
 
-  const userAgent = (await headers()).get("user-agent") ?? "";
-  await recordVisit(pool, userAgent);
-  const stats = await readStats(pool);
+  const { total, done, latest } = await readTodos(pool);
 
   return (
     <>
-      <h1>Page views</h1>
-      <p className="total">{stats.total}</p>
-
-      <h2>Latest views</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>Time (UTC)</th>
-            <th>User agent</th>
-          </tr>
-        </thead>
-        <tbody>
-          {stats.latest.map((row, i) => (
-            <tr key={i}>
-              <td>{row.time}</td>
-              <td>{row.user_agent}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <h1>Todos</h1>
+      <form action={addTodoAction}>
+        <input name="title" maxLength={maxTitleLength} required />
+        <button type="submit">Add</button>
+      </form>
+      <p className="total">{total}</p>
+      <p>{done} done</p>
+      <ul>
+        {latest.map((todo) => (
+          <li key={todo.id}>
+            <form action={toggleTodoAction}>
+              <input type="hidden" name="id" value={todo.id} />
+              <button type="submit">{todo.done ? "Undo" : "Done"}</button>
+            </form>
+            <span>{todo.title}</span>
+            <form action={deleteTodoAction}>
+              <input type="hidden" name="id" value={todo.id} />
+              <button type="submit">Delete</button>
+            </form>
+          </li>
+        ))}
+      </ul>
     </>
   );
 }

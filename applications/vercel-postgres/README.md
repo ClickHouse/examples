@@ -1,6 +1,6 @@
-# Vercel and ClickHouse Postgres: a Next.js page view counter
+# Vercel and ClickHouse Postgres: a Next.js todo list
 
-A minimal Next.js 16 (App Router) app that deploys to Vercel with a ClickHouse Managed Postgres service provisioned through the ClickHouse integration in the Vercel Marketplace. On each request it records the visit in a `page_views` table and shows the total and the latest visits, using [`pg`](https://node-postgres.com).
+A minimal Next.js 16 (App Router) app that deploys to Vercel with a ClickHouse Managed Postgres service provisioned through the ClickHouse integration in the Vercel Marketplace. You can add, complete and delete todos, and every change is a Postgres transaction, using [`pg`](https://node-postgres.com).
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FClickHouse%2Fexamples%2Ftree%2Fmain%2Fapplications%2Fvercel-postgres&project-name=vercel-postgres&repository-name=vercel-postgres&products=%5B%7B%22type%22%3A%22integration%22%2C%22protocol%22%3A%22storage%22%2C%22integrationSlug%22%3A%22clickhouse%22%2C%22productSlug%22%3A%22postgres%22%7D%5D)
 
@@ -12,7 +12,7 @@ A minimal Next.js 16 (App Router) app that deploys to Vercel with a ClickHouse M
 2. Provisions a ClickHouse Managed Postgres service through the Vercel Marketplace integration.
 3. Creates the Vercel project and injects `DATABASE_URL` as an environment variable. The integration also injects the individual `PG*` variables, which this app ignores.
 
-If you deploy without the integration, the page shows a "Connect the Postgres integration" message instead of failing.
+If you deploy without the integration, the page shows a "Connect ClickHouse Postgres" message instead of failing.
 
 ## Run it locally
 
@@ -29,10 +29,13 @@ Open http://localhost:3000.
 
 ## How it works
 
-The page ([`src/app/page.tsx`](src/app/page.tsx)) is a dynamic Server Component. On every request it records the visit and reads the stats, using the functions in [`src/lib/page-views.ts`](src/lib/page-views.ts):
+The page ([`src/app/page.tsx`](src/app/page.tsx)) is a dynamic Server Component that reads the todo counts and the 8 latest todos with `readTodos`. Each button is a plain HTML form wired to a Server Action in [`src/app/actions.ts`](src/app/actions.ts), which validates the input, runs one parameterized query from [`src/lib/todos.ts`](src/lib/todos.ts) and revalidates the page:
 
-1. `recordVisit` creates the `page_views` table if it does not exist, then inserts one row with the visitor's user agent.
-2. `readStats` runs two queries: the total number of views and the 5 latest views.
+1. `addTodoAction` inserts a todo. Titles are trimmed and must be 1 to 200 characters; anything else is ignored.
+2. `toggleTodoAction` flips `done` with `UPDATE todos SET done = NOT done WHERE id = $1`.
+3. `deleteTodoAction` deletes the row.
+
+The `todos` table is created on the first request, once per process.
 
 - [`src/lib/postgres.ts`](src/lib/postgres.ts) reads `DATABASE_URL` (`null` when it is missing) and holds the module-level connection pool. It adds `uselibpqcompat=true` so that `sslmode=require` in the integration's URL has libpq semantics in node-postgres.
 - [`src/app/error.tsx`](src/app/error.tsx) is the error boundary shown when Postgres is unreachable or a query fails.
@@ -53,4 +56,4 @@ The page ([`src/app/page.tsx`](src/app/page.tsx)) is a dynamic Server Component.
 npm test
 ```
 
-This type-checks the project and runs the unit tests for the configuration reader.
+This type-checks the project and runs the unit tests for the configuration reader and the input validation.
