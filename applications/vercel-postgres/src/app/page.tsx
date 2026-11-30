@@ -1,5 +1,5 @@
 import { headers } from "next/headers";
-import { getPool } from "@/lib/db";
+import { getPool } from "@/lib/postgres";
 import { readStats, recordVisit } from "@/lib/page-views";
 
 export const dynamic = "force-dynamic";

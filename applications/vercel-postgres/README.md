@@ -34,7 +34,7 @@ The page ([`src/app/page.tsx`](src/app/page.tsx)) is a dynamic Server Component.
 1. `recordVisit` creates the `page_views` table if it does not exist, then inserts one row with the visitor's user agent.
 2. `readStats` runs two queries: the total number of views and the 5 latest views.
 
-- [`src/lib/db.ts`](src/lib/db.ts) reads `DATABASE_URL` (`null` when it is missing) and holds the module-level connection pool. It adds `uselibpqcompat=true` so that `sslmode=require` in the integration's URL has libpq semantics in node-postgres.
+- [`src/lib/postgres.ts`](src/lib/postgres.ts) reads `DATABASE_URL` (`null` when it is missing) and holds the module-level connection pool. It adds `uselibpqcompat=true` so that `sslmode=require` in the integration's URL has libpq semantics in node-postgres.
 - [`src/app/error.tsx`](src/app/error.tsx) is the error boundary shown when Postgres is unreachable or a query fails.
 
 ## Stack
