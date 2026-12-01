@@ -1,0 +1,54 @@
+import type { ClickHouseClient } from "@clickhouse/client";
+
+type MinuteCount = { minute: string; views: number };
+type LatestView = { time: string; user_agent: string };
+
+export async function recordVisit(
+  client: ClickHouseClient,
+  userAgent: string,
+): Promise<void> {
+  await client.command({
+    query: `CREATE TABLE IF NOT EXISTS page_views (
+      ts DateTime64(3, 'UTC') DEFAULT now64(3),
+      user_agent String
+    ) ENGINE = MergeTree ORDER BY ts`,
+    // Respond only once the table exists, so the insert below can't race it.
+    clickhouse_settings: { wait_end_of_query: 1 },
+  });
+  await client.insert({
+    table: "page_views",
+    values: [{ user_agent: userAgent }],
+    format: "JSONEachRow",
+  });
+}
+
+export async function readStats(client: ClickHouseClient) {
+  const [total, perMinute, latest] = await Promise.all([
+    client
+      .query({
+        query: "SELECT toUInt32(count()) AS total FROM page_views",
+        format: "JSONEachRow",
+      })
+      .then((r) => r.json<{ total: number }>()),
+    client
+      .query({
+        query: `SELECT formatDateTime(toStartOfMinute(ts), '%H:%i') AS minute,
+                       toUInt32(count()) AS views
+                FROM page_views
+                WHERE ts >= toStartOfMinute(now()) - INTERVAL 9 MINUTE
+                GROUP BY toStartOfMinute(ts)
+                ORDER BY toStartOfMinute(ts)`,
+        format: "JSONEachRow",
+      })
+      .then((r) => r.json<MinuteCount>()),
+    client
+      .query({
+        query: `SELECT formatDateTime(ts, '%Y-%m-%d %H:%i:%S') AS time, user_agent
+                FROM page_views ORDER BY ts DESC LIMIT 5`,
+        format: "JSONEachRow",
+      })
+      .then((r) => r.json<LatestView>()),
+  ]);
+
+  return { total: total[0].total, perMinute, latest };
+}
