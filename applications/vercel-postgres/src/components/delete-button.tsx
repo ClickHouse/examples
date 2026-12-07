@@ -15,21 +15,20 @@ export function DeleteButton() {
     return () => clearTimeout(timer);
   }, [armed]);
 
-  if (!armed) {
-    return (
-      <button type="button" className="delete" onClick={() => setArmed(true)}>
-        Delete
-      </button>
-    );
-  }
   return (
     <button
       type="submit"
-      className="delete confirm"
+      className={armed ? "delete confirm" : "delete"}
       aria-busy={pending}
       disabled={pending}
+      onClick={(event) => {
+        if (armed) return;
+        // Changing the type mid-click would submit, so the first click is cancelled instead.
+        event.preventDefault();
+        setArmed(true);
+      }}
     >
-      Confirm delete
+      {armed ? "Confirm delete" : "Delete"}
     </button>
   );
 }
