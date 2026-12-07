@@ -261,9 +261,7 @@ table {
   text-overflow: ellipsis;
 }
 
-.total,
-.column,
-.mono {
+.total {
   font-variant-numeric: tabular-nums;
 }
 
