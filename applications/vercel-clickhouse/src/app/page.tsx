@@ -18,7 +18,7 @@ export default async function Page() {
         </p>
         <p>
           Running locally? Copy <code>.env.example</code> to{" "}
-          <code>.env.local</code> and fill in your service&apos;s values.
+          <code>.env.local</code> and fill in your service’s values.
         </p>
       </>
     );
