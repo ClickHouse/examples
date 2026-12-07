@@ -18,7 +18,8 @@ export function DeleteButton() {
     <PendingButton
       className={armed ? "delete confirm" : "delete"}
       onClick={(event) => {
-        if (armed) return;
+        // The second click of a double-click must not confirm.
+        if (armed && event.detail < 2) return;
         // Changing the type mid-click would submit, so the first click is cancelled instead.
         event.preventDefault();
         setArmed(true);
