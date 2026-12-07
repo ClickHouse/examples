@@ -86,7 +86,11 @@ export default async function Page() {
                     <input type="hidden" name="id" value={todo.id} />
                     <PendingButton
                       className="toggle"
-                      label={todo.done ? "Mark as not done" : "Mark as done"}
+                      label={
+                        todo.done
+                          ? `Mark “${todo.title}” as not done`
+                          : `Mark “${todo.title}” as done`
+                      }
                     >
                       {todo.done ? "\u2713" : ""}
                     </PendingButton>
@@ -96,7 +100,7 @@ export default async function Page() {
                   </span>
                   <form action={deleteTodoAction}>
                     <input type="hidden" name="id" value={todo.id} />
-                    <DeleteButton />
+                    <DeleteButton title={todo.title} />
                   </form>
                 </li>
               ))}
