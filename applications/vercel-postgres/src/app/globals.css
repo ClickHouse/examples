@@ -36,6 +36,11 @@ a {
   outline-offset: 2px;
 }
 
+main {
+  display: flex;
+  flex-direction: column;
+}
+
 .skip-link {
   position: absolute;
   top: -100px;
