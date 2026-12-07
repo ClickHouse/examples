@@ -22,8 +22,17 @@ export function PendingButton({
       className={className}
       aria-label={label}
       aria-busy={pending}
-      disabled={pending}
-      onClick={onClick}
+      // aria-disabled, not disabled: a disabled button drops keyboard focus to the page.
+      aria-disabled={pending}
+      onClick={(event) => {
+        if (pending) {
+          event.preventDefault();
+          return;
+        }
+        if (onClick) {
+          onClick(event);
+        }
+      }}
     >
       {children}
     </button>

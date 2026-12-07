@@ -110,7 +110,7 @@ button {
   touch-action: manipulation;
 }
 
-button:disabled {
+button[aria-disabled="true"] {
   cursor: progress;
   opacity: 0.7;
 }
