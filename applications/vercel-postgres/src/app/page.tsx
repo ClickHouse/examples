@@ -1,12 +1,11 @@
-import { addTodoAction, deleteTodoAction, toggleTodoAction } from "./actions";
+import { Suspense } from "react";
+import { Todos, TodosSkeleton } from "@/components/todos";
 import { deployUrl } from "@/lib/links";
 import { getPool } from "@/lib/postgres";
-import { readTodos } from "@/lib/todos";
-import { maxTitleLength } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
 
-export default async function Page() {
+export default function Page() {
   const pool = getPool();
   if (!pool) {
     return (
@@ -19,14 +18,12 @@ export default async function Page() {
         </p>
         <p>
           Running locally? Copy <code>.env.example</code> to{" "}
-          <code>.env.local</code> and fill in your service&apos;s connection
+          <code>.env.local</code> and fill in your service’s connection
           string.
         </p>
       </>
     );
   }
-
-  const { total, done, latest } = await readTodos(pool);
 
   return (
     <>
@@ -44,66 +41,9 @@ export default async function Page() {
         </div>
       </section>
 
-      <div className="grid">
-        <section className="card">
-          <h2>New todo</h2>
-          <form className="add" action={addTodoAction}>
-            <input
-              name="title"
-              placeholder="What needs doing?"
-              maxLength={maxTitleLength}
-              autoComplete="off"
-              required
-            />
-            <button type="submit">Add</button>
-          </form>
-          <div className="counts">
-            <div>
-              <p className="total">{total}</p>
-              <p className="label">Total</p>
-            </div>
-            <div>
-              <p className="total">{done}</p>
-              <p className="label">Done</p>
-            </div>
-          </div>
-        </section>
-
-        <section className="card">
-          <h2>Latest todos</h2>
-          {latest.length === 0 ? (
-            <p className="empty">Nothing yet. Add your first todo.</p>
-          ) : (
-            <ul className="todos">
-              {latest.map((todo) => (
-                <li key={todo.id} className={todo.done ? "todo done" : "todo"}>
-                  <form action={toggleTodoAction}>
-                    <input type="hidden" name="id" value={todo.id} />
-                    <button
-                      type="submit"
-                      className="toggle"
-                      aria-label={
-                        todo.done ? "Mark as not done" : "Mark as done"
-                      }
-                    >
-                      {todo.done ? "\u2713" : ""}
-                    </button>
-                  </form>
-                  <span className="title" title={todo.title}>
-                    {todo.title}
-                  </span>
-                  <form action={deleteTodoAction}>
-                    <input type="hidden" name="id" value={todo.id} />
-                    <button type="submit" className="delete">
-                      Delete
-                    </button>
-                  </form>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      </div>
+      <Suspense fallback={<TodosSkeleton />}>
+        <Todos pool={pool} />
+      </Suspense>
     </>
   );
 }

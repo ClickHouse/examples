@@ -7,13 +7,17 @@
   --muted: #a3a3a3;
 }
 
+html {
+  color-scheme: dark;
+}
+
 body {
   margin: 0;
   background: var(--background);
   color: var(--text);
 }
 
-main {
+.page {
   max-width: 1080px;
   min-height: 100vh;
   box-sizing: border-box;
@@ -25,6 +29,40 @@ main {
 
 a {
   color: var(--text);
+}
+
+:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 2px;
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 24px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--yellow);
+  color: #000;
+  font-weight: 600;
+}
+
+.skip-link:focus-visible {
+  top: 16px;
 }
 
 h1 {
@@ -83,6 +121,42 @@ button {
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+  touch-action: manipulation;
+}
+
+button[aria-disabled="true"] {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+button[aria-busy="true"]:not(.toggle) {
+  position: relative;
+}
+
+button[aria-busy="true"]:not(.toggle)::before {
+  content: "";
+  position: absolute;
+  top: calc(50% - 0.35em);
+  left: 0.5em;
+  width: 0.7em;
+  height: 0.7em;
+  box-sizing: border-box;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button[aria-busy="true"]:not(.toggle)::before {
+    animation: none;
+  }
 }
 
 .actions .button {
@@ -120,6 +194,16 @@ button {
   border: 1px solid var(--border);
   border-radius: 12px;
   overflow-x: auto;
+}
+
+.skeleton {
+  min-height: 180px;
+}
+
+.placeholder {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
 }
 
 .total {
@@ -194,6 +278,10 @@ table {
   text-overflow: ellipsis;
 }
 
+.total {
+  font-variant-numeric: tabular-nums;
+}
+
 code,
 .mono {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -238,10 +326,6 @@ footer a:hover {
   background: var(--background);
   color: var(--text);
   font: inherit;
-}
-
-.add input:focus {
-  outline: 1px solid var(--yellow);
 }
 
 .counts {
@@ -292,16 +376,24 @@ footer a:hover {
 }
 
 .todo .toggle {
-  width: 20px;
-  height: 20px;
+  position: relative;
+  flex: none;
+  width: 24px;
+  height: 24px;
   padding: 0;
   border: 1px solid var(--muted);
   border-radius: 6px;
   background: transparent;
   color: #000;
-  font-size: 13px;
-  line-height: 18px;
+  font-size: 14px;
+  line-height: 22px;
   text-align: center;
+}
+
+.todo .toggle::after {
+  content: "";
+  position: absolute;
+  inset: -10px;
 }
 
 .todo.done .toggle {
@@ -321,6 +413,18 @@ footer a:hover {
 .todo .delete:hover {
   color: var(--text);
   border-color: var(--muted);
+}
+
+@media (pointer: coarse) {
+  .todo .delete {
+    min-height: 44px;
+  }
+}
+
+.todo .delete.confirm {
+  border-color: var(--yellow);
+  background: var(--yellow);
+  color: #000;
 }
 
 .empty {

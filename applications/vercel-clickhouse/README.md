@@ -31,9 +31,9 @@ Open http://localhost:3000.
 
 ## How it works
 
-The page ([`src/app/page.tsx`](src/app/page.tsx)) is a dynamic Server Component. On every request it records the visit and reads the stats, using the functions in [`src/lib/page-views.ts`](src/lib/page-views.ts):
+The page ([`src/app/page.tsx`](src/app/page.tsx)) is a dynamic Server Component. It renders the header right away and streams the stats inside a `<Suspense>` boundary, so the page shows while an idle service wakes up. On every request [`src/components/stats.tsx`](src/components/stats.tsx) records the visit and reads the stats, using the functions in [`src/lib/page-views.ts`](src/lib/page-views.ts):
 
-1. `recordVisit` creates the `page_views` table if it does not exist, then inserts one row with the visitor's user agent (`format: 'JSONEachRow'`).
+1. `recordVisit` creates the `page_views` table once per process if it does not exist, then inserts one row with the visitor's user agent (`format: 'JSONEachRow'`).
 2. `readStats` runs three queries: the total number of views, views per minute for the last 10 minutes and the 5 latest views.
 
 - [`src/lib/clickhouse.ts`](src/lib/clickhouse.ts) reads the three environment variables (`null` when one is missing) and holds the module-level client.
