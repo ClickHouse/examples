@@ -115,16 +115,21 @@ button[aria-disabled="true"] {
   opacity: 0.7;
 }
 
+button[aria-busy="true"]:not(.toggle) {
+  position: relative;
+}
+
 button[aria-busy="true"]:not(.toggle)::before {
   content: "";
-  display: inline-block;
-  width: 0.8em;
-  height: 0.8em;
-  margin-right: 8px;
+  position: absolute;
+  top: calc(50% - 0.35em);
+  left: 0.5em;
+  width: 0.7em;
+  height: 0.7em;
+  box-sizing: border-box;
   border: 2px solid currentColor;
   border-right-color: transparent;
   border-radius: 50%;
-  vertical-align: -0.1em;
   animation: spin 0.8s linear infinite;
 }
 
