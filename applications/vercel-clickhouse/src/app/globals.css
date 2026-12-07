@@ -137,7 +137,7 @@ button {
     font-size: 11px;
   }
 
-  .column:nth-child(even) .minute {
+  .column:nth-child(odd) .minute {
     visibility: hidden;
   }
 }
