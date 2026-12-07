@@ -196,6 +196,16 @@ button[aria-busy="true"]:not(.toggle)::before {
   overflow-x: auto;
 }
 
+.skeleton {
+  min-height: 180px;
+}
+
+.placeholder {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
 .total {
   font-size: 56px;
   line-height: 1;

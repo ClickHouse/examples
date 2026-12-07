@@ -31,7 +31,7 @@ Open http://localhost:3000.
 
 ## How it works
 
-The page ([`src/app/page.tsx`](src/app/page.tsx)) is a dynamic Server Component that reads the todo counts and the 8 latest todos with `readTodos`. Each button is a plain HTML form wired to a Server Action in [`src/app/actions.ts`](src/app/actions.ts), which validates the input, runs one parameterized query from [`src/lib/todos.ts`](src/lib/todos.ts) and revalidates the page:
+The page ([`src/app/page.tsx`](src/app/page.tsx)) is a dynamic Server Component. It renders the header right away and streams [`src/components/todos.tsx`](src/components/todos.tsx) inside a `<Suspense>` boundary, which reads the todo counts and the 8 latest todos with `readTodos`. Each button is a plain HTML form wired to a Server Action in [`src/app/actions.ts`](src/app/actions.ts), which validates the input, runs one parameterized query from [`src/lib/todos.ts`](src/lib/todos.ts) and revalidates the page:
 
 1. `addTodoAction` inserts a todo. Titles are trimmed and must be 1 to 200 characters; anything else is ignored.
 2. `toggleTodoAction` flips `done` with `UPDATE todos SET done = NOT done WHERE id = $1`.
