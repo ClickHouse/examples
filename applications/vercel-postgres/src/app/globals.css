@@ -361,16 +361,24 @@ footer a:hover {
 }
 
 .todo .toggle {
-  width: 20px;
-  height: 20px;
+  position: relative;
+  flex: none;
+  width: 24px;
+  height: 24px;
   padding: 0;
   border: 1px solid var(--muted);
   border-radius: 6px;
   background: transparent;
   color: #000;
-  font-size: 13px;
-  line-height: 18px;
+  font-size: 14px;
+  line-height: 22px;
   text-align: center;
+}
+
+.todo .toggle::after {
+  content: "";
+  position: absolute;
+  inset: -10px;
 }
 
 .todo.done .toggle {
@@ -390,6 +398,12 @@ footer a:hover {
 .todo .delete:hover {
   color: var(--text);
   border-color: var(--muted);
+}
+
+@media (pointer: coarse) {
+  .todo .delete {
+    min-height: 44px;
+  }
 }
 
 .todo .delete.confirm {
