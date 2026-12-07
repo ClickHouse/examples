@@ -1,4 +1,5 @@
 import { addTodoAction, deleteTodoAction, toggleTodoAction } from "./actions";
+import { DeleteButton } from "@/components/delete-button";
 import { PendingButton } from "@/components/pending-button";
 import { deployUrl } from "@/lib/links";
 import { getPool } from "@/lib/postgres";
@@ -98,9 +99,7 @@ export default async function Page() {
                   </span>
                   <form action={deleteTodoAction}>
                     <input type="hidden" name="id" value={todo.id} />
-                    <button type="submit" className="delete">
-                      Delete
-                    </button>
+                    <DeleteButton />
                   </form>
                 </li>
               ))}
