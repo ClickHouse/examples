@@ -48,10 +48,16 @@ export default async function Page() {
         <section className="card">
           <h2>New todo</h2>
           <form className="add" action={addTodoAction}>
+            <label htmlFor="title" className="visually-hidden">
+              Todo title
+            </label>
             <input
+              id="title"
               name="title"
-              placeholder="What needs doing?"
+              placeholder="Write the release notes…"
               maxLength={maxTitleLength}
+              pattern=".*\S.*"
+              title="Enter a title that is not only spaces."
               autoComplete="off"
               required
             />
