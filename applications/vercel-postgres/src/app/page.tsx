@@ -50,12 +50,9 @@ export default async function Page() {
         <section className="card">
           <h2>New todo</h2>
           <form className="add" action={addTodoAction}>
-            <label htmlFor="title" className="visually-hidden">
-              Todo title
-            </label>
             <input
-              id="title"
               name="title"
+              aria-label="Todo title"
               placeholder="Write the release notes…"
               maxLength={maxTitleLength}
               pattern=".*\S.*"
