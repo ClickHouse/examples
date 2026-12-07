@@ -122,6 +122,36 @@ button {
   touch-action: manipulation;
 }
 
+button:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+button[aria-busy="true"]:not(.toggle)::before {
+  content: "";
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-right: 8px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  vertical-align: -0.1em;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button[aria-busy="true"]::before {
+    animation: none;
+  }
+}
+
 .actions .button {
   color: #000;
   font-weight: 600;

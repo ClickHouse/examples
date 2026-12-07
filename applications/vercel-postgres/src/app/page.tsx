@@ -1,4 +1,5 @@
 import { addTodoAction, deleteTodoAction, toggleTodoAction } from "./actions";
+import { PendingButton } from "@/components/pending-button";
 import { deployUrl } from "@/lib/links";
 import { getPool } from "@/lib/postgres";
 import { readTodos } from "@/lib/todos";
@@ -61,7 +62,7 @@ export default async function Page() {
               autoComplete="off"
               required
             />
-            <button type="submit">Add</button>
+            <PendingButton>Add</PendingButton>
           </form>
           <div className="counts">
             <div>
@@ -85,15 +86,12 @@ export default async function Page() {
                 <li key={todo.id} className={todo.done ? "todo done" : "todo"}>
                   <form action={toggleTodoAction}>
                     <input type="hidden" name="id" value={todo.id} />
-                    <button
-                      type="submit"
+                    <PendingButton
                       className="toggle"
-                      aria-label={
-                        todo.done ? "Mark as not done" : "Mark as done"
-                      }
+                      label={todo.done ? "Mark as not done" : "Mark as done"}
                     >
                       {todo.done ? "\u2713" : ""}
-                    </button>
+                    </PendingButton>
                   </form>
                   <span className="title" title={todo.title}>
                     {todo.title}
