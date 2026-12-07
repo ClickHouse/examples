@@ -3,18 +3,33 @@ import type { ClickHouseClient } from "@clickhouse/client";
 type MinuteCount = { minute: string; views: number };
 type LatestView = { time: string; user_agent: string };
 
+let schemaReady: Promise<void> | undefined;
+
+function ensureSchema(client: ClickHouseClient): Promise<void> {
+  schemaReady ??= client
+    .command({
+      query: `CREATE TABLE IF NOT EXISTS page_views (
+        ts DateTime64(3, 'UTC') DEFAULT now64(3),
+        user_agent String
+      ) ENGINE = MergeTree ORDER BY ts`,
+      // Respond only once the table exists, so the insert can't race it.
+      clickhouse_settings: { wait_end_of_query: 1 },
+    })
+    .then(
+      () => undefined,
+      (err: unknown) => {
+        schemaReady = undefined;
+        throw err;
+      },
+    );
+  return schemaReady;
+}
+
 export async function recordVisit(
   client: ClickHouseClient,
   userAgent: string,
 ): Promise<void> {
-  await client.command({
-    query: `CREATE TABLE IF NOT EXISTS page_views (
-      ts DateTime64(3, 'UTC') DEFAULT now64(3),
-      user_agent String
-    ) ENGINE = MergeTree ORDER BY ts`,
-    // Respond only once the table exists, so the insert below can't race it.
-    clickhouse_settings: { wait_end_of_query: 1 },
-  });
+  await ensureSchema(client);
   await client.insert({
     table: "page_views",
     values: [{ user_agent: userAgent }],
