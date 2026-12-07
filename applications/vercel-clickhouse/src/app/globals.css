@@ -133,20 +133,6 @@ button {
   }
 }
 
-@media (max-width: 480px) {
-  .chart {
-    gap: 4px;
-  }
-
-  .column {
-    font-size: 11px;
-  }
-
-  .column:nth-child(odd) .minute {
-    visibility: hidden;
-  }
-}
-
 .badge {
   display: inline-block;
   padding: 6px 14px;
@@ -199,6 +185,20 @@ button {
   min-height: 2px;
   background: var(--yellow);
   border-radius: 3px 3px 0 0;
+}
+
+@media (max-width: 480px) {
+  .chart {
+    gap: 4px;
+  }
+
+  .column {
+    font-size: 11px;
+  }
+
+  .column:nth-child(odd) .minute {
+    opacity: 0;
+  }
 }
 
 table {
