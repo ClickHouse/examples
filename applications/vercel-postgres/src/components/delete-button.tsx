@@ -1,13 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useFormStatus } from "react-dom";
+import { PendingButton } from "@/components/pending-button";
 
 const confirmWindowMs = 5_000;
 
 export function DeleteButton() {
   const [armed, setArmed] = useState(false);
-  const { pending } = useFormStatus();
 
   useEffect(() => {
     if (!armed) return;
@@ -16,11 +15,8 @@ export function DeleteButton() {
   }, [armed]);
 
   return (
-    <button
-      type="submit"
+    <PendingButton
       className={armed ? "delete confirm" : "delete"}
-      aria-busy={pending}
-      disabled={pending}
       onClick={(event) => {
         if (armed) return;
         // Changing the type mid-click would submit, so the first click is cancelled instead.
@@ -29,6 +25,6 @@ export function DeleteButton() {
       }}
     >
       {armed ? "Confirm delete" : "Delete"}
-    </button>
+    </PendingButton>
   );
 }

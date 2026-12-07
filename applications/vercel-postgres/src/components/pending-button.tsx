@@ -6,12 +6,14 @@ type PendingButtonProps = {
   className?: string;
   label?: string;
   children?: React.ReactNode;
+  onClick?: React.MouseEventHandler<HTMLButtonElement>;
 };
 
 export function PendingButton({
   className,
   label,
   children,
+  onClick,
 }: PendingButtonProps) {
   const { pending } = useFormStatus();
   return (
@@ -21,6 +23,7 @@ export function PendingButton({
       aria-label={label}
       aria-busy={pending}
       disabled={pending}
+      onClick={onClick}
     >
       {children}
     </button>
