@@ -128,6 +128,20 @@ button {
   }
 }
 
+@media (max-width: 480px) {
+  .chart {
+    gap: 4px;
+  }
+
+  .column {
+    font-size: 11px;
+  }
+
+  .column:nth-child(even) .minute {
+    visibility: hidden;
+  }
+}
+
 .badge {
   display: inline-block;
   padding: 6px 14px;
