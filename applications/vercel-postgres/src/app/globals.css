@@ -135,7 +135,7 @@ button[aria-busy="true"]:not(.toggle)::before {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  button[aria-busy="true"]::before {
+  button[aria-busy="true"]:not(.toggle)::before {
     animation: none;
   }
 }
