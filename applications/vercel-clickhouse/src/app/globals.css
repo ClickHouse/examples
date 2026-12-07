@@ -7,13 +7,17 @@
   --muted: #a3a3a3;
 }
 
+html {
+  color-scheme: dark;
+}
+
 body {
   margin: 0;
   background: var(--background);
   color: var(--text);
 }
 
-main {
+.page {
   max-width: 1080px;
   min-height: 100vh;
   box-sizing: border-box;
@@ -25,6 +29,21 @@ main {
 
 a {
   color: var(--text);
+}
+
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 24px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--yellow);
+  color: #000;
+  font-weight: 600;
+}
+
+.skip-link:focus-visible {
+  top: 16px;
 }
 
 h1 {
