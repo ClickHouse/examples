@@ -12,7 +12,7 @@ A minimal Next.js 16 (App Router) app that deploys to Vercel with a ClickHouse M
 
 1. Clones this folder into a new repository in your GitHub account.
 2. Provisions a ClickHouse Managed Postgres service through the Vercel Marketplace integration.
-3. Creates the Vercel project and injects `DATABASE_URL` as an environment variable. The integration also injects the individual `PG*` variables, which this app ignores.
+3. Creates the Vercel project and injects `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER_READONLY` and `PGUSER_ADMIN` as environment variables. There is no password: the app signs in as `PGUSER_ADMIN` with a short-lived token from [`getIntegrationToken`](https://www.npmjs.com/package/@vercel/integrations), which uses the deployment's Vercel OIDC token.
 
 If you deploy without the integration, the page shows a "Connect ClickHouse Postgres" message instead of failing.
 
@@ -25,7 +25,7 @@ npx vercel env pull .env.local   # values from the Vercel project the Deploy but
 npm run dev
 ```
 
-To use your own Postgres service instead, run `cp .env.example .env.local` and set `DATABASE_URL` to its connection string.
+The token needs the project's OIDC token, so the app signs in only on Vercel or in a folder linked to the project with `npx vercel link`.
 
 Open http://localhost:3000.
 
@@ -39,7 +39,7 @@ The page ([`src/app/page.tsx`](src/app/page.tsx)) is a dynamic Server Component.
 
 The `todos` table is created on the first request, once per process.
 
-- [`src/lib/postgres.ts`](src/lib/postgres.ts) reads `DATABASE_URL` (`null` when it is missing) and holds the module-level connection pool. It adds `uselibpqcompat=true` so that `sslmode=require` in the integration's URL has libpq semantics in node-postgres.
+- [`src/lib/postgres.ts`](src/lib/postgres.ts) reads the `PG*` variables (`null` when one is missing) and holds the module-level connection pool. The pool's `password` is a function that gets a token from `getIntegrationToken('clickhouse-postgres', { role: 'chpg_jwt_admin' })` for every new connection, so no connection uses an expired token. The connection is encrypted, but the service's private CA is not verified (`rejectUnauthorized: false`), as with `sslmode=require`.
 - [`src/app/error.tsx`](src/app/error.tsx) is the error boundary shown when Postgres is unreachable or a query fails.
 
 ## Stack
@@ -50,6 +50,7 @@ The `todos` table is created on the first request, once per process.
 | Runtime | Node.js 24.x |
 | Database | ClickHouse Managed Postgres |
 | Driver | `pg` 8.23.1 |
+| Token | `@vercel/integrations` 1.0.0 |
 | Provisioning | ClickHouse integration in the Vercel Marketplace |
 
 ## Tests
@@ -58,4 +59,4 @@ The `todos` table is created on the first request, once per process.
 npm test
 ```
 
-This type-checks the project and runs the unit tests for the configuration reader and the input validation.
+This type-checks the project and runs the unit tests for the configuration reader, the token request and the input validation.

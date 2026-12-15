@@ -2,31 +2,48 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readConfig } from "../../src/lib/postgres";
 
-const DATABASE_URL =
-  "postgres://user:secret@abc.postgres.clickhouse.cloud:5432/postgres?sslmode=require&channel_binding=require";
+const env = {
+  PGHOST: "abc.postgres.clickhouse.cloud",
+  PGPORT: "5432",
+  PGDATABASE: "postgres",
+  PGUSER_READONLY: "chpg_jwt_readonly",
+  PGUSER_ADMIN: "chpg_jwt_admin",
+};
 
-test("DATABASE_URL set returns the pool config with libpq-compatible ssl", () => {
-  assert.deepEqual(readConfig({ DATABASE_URL }), {
-    connectionString: `${DATABASE_URL}&uselibpqcompat=true`,
-    connectionTimeoutMillis: 30_000,
+test("variables set returns the pool config without a stored password", async () => {
+  const calls: unknown[][] = [];
+  const config = readConfig(env, async (...args) => {
+    calls.push(args);
+    return "token";
   });
+  assert.ok(config);
+  assert.equal(config.host, env.PGHOST);
+  assert.equal(config.port, 5432);
+  assert.equal(config.database, "postgres");
+  assert.equal(config.user, env.PGUSER_ADMIN);
+  assert.deepEqual(config.ssl, { rejectUnauthorized: false });
+  assert.equal(config.connectionTimeoutMillis, 30_000);
+
+  assert.equal(typeof config.password, "function");
+  assert.deepEqual(calls, []);
+  assert.equal(await (config.password as () => Promise<string>)(), "token");
+  assert.deepEqual(calls, [["clickhouse-postgres", { role: "chpg_jwt_admin" }]]);
 });
 
-test("missing DATABASE_URL returns null", () => {
-  assert.equal(readConfig({}), null);
+test("each connection gets a new token", async () => {
+  let n = 0;
+  const config = readConfig(env, async () => `token-${++n}`);
+  const password = config?.password as () => Promise<string>;
+  assert.equal(await password(), "token-1");
+  assert.equal(await password(), "token-2");
 });
 
-test("empty DATABASE_URL returns null", () => {
-  assert.equal(readConfig({ DATABASE_URL: "" }), null);
-});
+for (const name of ["PGHOST", "PGPORT", "PGDATABASE", "PGUSER_ADMIN"] as const) {
+  test(`missing ${name} returns null`, () => {
+    assert.equal(readConfig({ ...env, [name]: undefined }), null);
+  });
 
-test("invalid DATABASE_URL throws without leaking the password", () => {
-  assert.throws(
-    () => readConfig({ DATABASE_URL: "postgres://user:secret@" }),
-    (err: Error) => {
-      assert.equal(err.message, "DATABASE_URL is not a valid URL");
-      assert.ok(!err.message.includes("secret"));
-      return true;
-    },
-  );
-});
+  test(`empty ${name} returns null`, () => {
+    assert.equal(readConfig({ ...env, [name]: "" }), null);
+  });
+}

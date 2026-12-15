@@ -1,4 +1,5 @@
 import { attachDatabasePool } from "@vercel/functions";
+import { getIntegrationToken } from "@vercel/integrations";
 import { Pool, type PoolConfig } from "pg";
 
 // On globalThis so `next dev` hot reloads reuse the pool instead of opening another.
@@ -6,20 +7,19 @@ const cache = globalThis as typeof globalThis & { postgresPool?: Pool };
 
 export function readConfig(
   env: Record<string, string | undefined> = process.env,
+  getToken: typeof getIntegrationToken = getIntegrationToken,
 ): PoolConfig | null {
-  const { DATABASE_URL } = env;
-  if (!DATABASE_URL) return null;
-  let url: URL;
-  try {
-    url = new URL(DATABASE_URL);
-  } catch {
-    // The native error carries the full URL, including the password.
-    throw new Error("DATABASE_URL is not a valid URL");
-  }
-  // libpq sslmode semantics for the integration's sslmode=require.
-  url.searchParams.set("uselibpqcompat", "true");
+  const { PGHOST, PGPORT, PGDATABASE, PGUSER_ADMIN } = env;
+  if (!PGHOST || !PGPORT || !PGDATABASE || !PGUSER_ADMIN) return null;
   return {
-    connectionString: url.toString(),
+    host: PGHOST,
+    port: Number(PGPORT),
+    database: PGDATABASE,
+    user: PGUSER_ADMIN,
+    // Tokens are short-lived: the pool asks for a fresh one for every new connection.
+    password: () => getToken("clickhouse-postgres", { role: "chpg_jwt_admin" }),
+    // Encrypted, but the service's private CA is not verified (same as sslmode=require).
+    ssl: { rejectUnauthorized: false },
     // Fail into the error boundary instead of hanging while a new service starts.
     connectionTimeoutMillis: 30_000,
   };
