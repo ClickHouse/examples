@@ -13,12 +13,11 @@ export default function Page() {
         <h1>Connect the ClickHouse integration</h1>
         <p>
           Install ClickHouse from the Vercel Marketplace and connect it to this
-          project. It sets <code>CLICKHOUSE_HOST</code>,{" "}
-          <code>CLICKHOUSE_USER</code> and <code>CLICKHOUSE_PASSWORD</code>.
+          project. It sets <code>CLICKHOUSE_HOST</code>; the app signs in with a
+          short-lived token instead of a password.
         </p>
         <p>
-          Running locally? Copy <code>.env.example</code> to{" "}
-          <code>.env.local</code> and fill in your service’s values.
+          Running locally? Run <code>npx vercel env pull .env.local</code>.
         </p>
       </>
     );
