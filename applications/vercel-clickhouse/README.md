@@ -12,7 +12,7 @@ A minimal Next.js 16 (App Router) app that deploys to Vercel with a ClickHouse C
 
 1. Clones this folder into a new repository in your GitHub account.
 2. Provisions a ClickHouse Cloud service through the Vercel Marketplace integration.
-3. Creates the Vercel project and injects `CLICKHOUSE_HOST`, `CLICKHOUSE_USER` and `CLICKHOUSE_PASSWORD` as environment variables.
+3. Creates the Vercel project and injects `CLICKHOUSE_HOST` as an environment variable. There is no password: the app signs in with a short-lived token from [`getIntegrationToken`](https://www.npmjs.com/package/@vercel/integrations), which uses the deployment's Vercel OIDC token.
 
 If you deploy without the integration, the page shows a "Connect the ClickHouse integration" message instead of failing.
 
@@ -25,7 +25,7 @@ npx vercel env pull .env.local   # values from the Vercel project the Deploy but
 npm run dev
 ```
 
-To use your own ClickHouse service instead, run `cp .env.example .env.local` and fill in its host, user and password. `CLICKHOUSE_HOST` is the full URL of the service, for example `https://abc.us-east-1.aws.clickhouse.cloud:8443`.
+`CLICKHOUSE_HOST` is the full URL of the service, for example `https://abc.us-east-1.aws.clickhouse.cloud:8443`. The token needs the project's OIDC token, so the app signs in only on Vercel or in a folder linked to the project with `npx vercel link`.
 
 Open http://localhost:3000.
 
@@ -33,10 +33,12 @@ Open http://localhost:3000.
 
 The page ([`src/app/page.tsx`](src/app/page.tsx)) is a dynamic Server Component. It renders the header right away and streams the stats inside a `<Suspense>` boundary, so the page shows while an idle service wakes up. On every request [`src/components/stats.tsx`](src/components/stats.tsx) records the visit and reads the stats, using the functions in [`src/lib/page-views.ts`](src/lib/page-views.ts):
 
+Every query is sent with a token that `readAuth` gets from `getIntegrationToken('clickhouse', { role: 'readwrite' })` as the `access_token` of that request. The library keeps the token until shortly before it expires, so the module-level client stays and no request uses an expired token.
+
 1. `recordVisit` creates the `page_views` table once per process if it does not exist, then inserts one row with the visitor's user agent (`format: 'JSONEachRow'`).
 2. `readStats` runs three queries: the total number of views, views per minute for the last 10 minutes and the 5 latest views.
 
-- [`src/lib/clickhouse.ts`](src/lib/clickhouse.ts) reads the three environment variables (`null` when one is missing) and holds the module-level client.
+- [`src/lib/clickhouse.ts`](src/lib/clickhouse.ts) reads `CLICKHOUSE_HOST` (`null` when it is missing), gets the token and holds the module-level client.
 - [`src/app/error.tsx`](src/app/error.tsx) is the error boundary shown when ClickHouse is unreachable or a query fails.
 
 ## Stack
@@ -46,7 +48,8 @@ The page ([`src/app/page.tsx`](src/app/page.tsx)) is a dynamic Server Component.
 | Framework | Next.js 16.4.6 (App Router, Server Components) |
 | Runtime | Node.js 24.x |
 | Database | ClickHouse Cloud |
-| Client | `@clickhouse/client` 1.25.0 |
+| Client | `@clickhouse/client` 1.26.0 |
+| Token | `@vercel/integrations` 1.0.2 |
 | Provisioning | ClickHouse integration in the Vercel Marketplace |
 
 ## Tests
@@ -55,4 +58,4 @@ The page ([`src/app/page.tsx`](src/app/page.tsx)) is a dynamic Server Component.
 npm test
 ```
 
-This type-checks the project and runs the unit tests for the configuration reader.
+This type-checks the project and runs the unit tests for the configuration reader and the token request.

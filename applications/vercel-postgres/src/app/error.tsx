@@ -6,7 +6,7 @@ export default function ErrorBoundary({ retry }: { retry: () => void }) {
       <h1>Postgres request failed</h1>
       <p>
         The Postgres service may still be starting. A new service takes a few
-        minutes. Check that <code>DATABASE_URL</code> is correct, then try
+        minutes. Check that the connection values are correct, then try
         again.
       </p>
       <button type="button" onClick={() => retry()}>
