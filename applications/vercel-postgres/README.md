@@ -50,7 +50,7 @@ The `todos` table is created on the first request, once per process.
 | Runtime | Node.js 24.x |
 | Database | ClickHouse Managed Postgres |
 | Driver | `pg` 8.23.1 |
-| Token | `@vercel/integrations` 1.0.0 |
+| Token | `@vercel/integrations` 1.0.2 |
 | Provisioning | ClickHouse integration in the Vercel Marketplace |
 
 ## Tests

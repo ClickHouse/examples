@@ -48,8 +48,8 @@ Every query is sent with a token that `readAuth` gets from `getIntegrationToken(
 | Framework | Next.js 16.4.6 (App Router, Server Components) |
 | Runtime | Node.js 24.x |
 | Database | ClickHouse Cloud |
-| Client | `@clickhouse/client` 1.25.0 |
-| Token | `@vercel/integrations` 1.0.0 |
+| Client | `@clickhouse/client` 1.26.0 |
+| Token | `@vercel/integrations` 1.0.2 |
 | Provisioning | ClickHouse integration in the Vercel Marketplace |
 
 ## Tests
