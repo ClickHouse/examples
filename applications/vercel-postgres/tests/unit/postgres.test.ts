@@ -6,7 +6,6 @@ const env = {
   PGHOST: "abc.postgres.clickhouse.cloud",
   PGPORT: "5432",
   PGDATABASE: "postgres",
-  PGUSER_READONLY: "chpg_jwt_readonly",
   PGUSER_ADMIN: "chpg_jwt_admin",
 };
 

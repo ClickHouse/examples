@@ -14,9 +14,9 @@ export default function Page() {
         <p>
           Install ClickHouse from the Vercel Marketplace, add a Postgres
           service and connect it to this project. It sets <code>PGHOST</code>,{" "}
-          <code>PGPORT</code>, <code>PGDATABASE</code>,{" "}
-          <code>PGUSER_READONLY</code> and <code>PGUSER_ADMIN</code>; the app
-          signs in with a short-lived token instead of a password.
+          <code>PGPORT</code>, <code>PGDATABASE</code> and{" "}
+          <code>PGUSER_ADMIN</code>; the app signs in with a short-lived token
+          instead of a password.
         </p>
         <p>
           Running locally? Run <code>npx vercel env pull .env.local</code>.

@@ -12,7 +12,7 @@ A minimal Next.js 16 (App Router) app that deploys to Vercel with a ClickHouse M
 
 1. Clones this folder into a new repository in your GitHub account.
 2. Provisions a ClickHouse Managed Postgres service through the Vercel Marketplace integration.
-3. Creates the Vercel project and injects `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER_READONLY` and `PGUSER_ADMIN` as environment variables. There is no password: the app signs in as `PGUSER_ADMIN` with a short-lived token from [`getIntegrationToken`](https://www.npmjs.com/package/@vercel/integrations), which uses the deployment's Vercel OIDC token.
+3. Creates the Vercel project and injects `PGHOST`, `PGPORT`, `PGDATABASE` and `PGUSER_ADMIN` as environment variables. There is no password: the app signs in as `PGUSER_ADMIN` with a short-lived token from [`getIntegrationToken`](https://www.npmjs.com/package/@vercel/integrations), which uses the deployment's Vercel OIDC token.
 
 If you deploy without the integration, the page shows a "Connect ClickHouse Postgres" message instead of failing.
 
