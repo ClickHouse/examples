@@ -1,0 +1,17 @@
+[[sources]]
+id = "clickhouse"
+dsn = "clickhouse://reader:local-demo@clickhouse:8123/default"
+
+[[sources]]
+id = "postgres"
+dsn = "postgres://reader:local-demo@postgres:5432/postgres?sslmode=disable"
+
+[[tools]]
+name = "execute_sql"
+source = "clickhouse"
+readonly = true
+
+[[tools]]
+name = "execute_sql"
+source = "postgres"
+readonly = true

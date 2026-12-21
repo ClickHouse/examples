@@ -1,0 +1,36 @@
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.8
+    environment:
+      CLICKHOUSE_PASSWORD: local-init
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    volumes:
+      - ./clickhouse.sql:/docker-entrypoint-initdb.d/events.sql:ro
+    healthcheck:
+      test: ["CMD", "clickhouse-client", "--user", "reader", "--password", "local-demo", "--query", "SELECT 1 FROM default.events LIMIT 1"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: local-init
+    volumes:
+      - ./postgres.sql:/docker-entrypoint-initdb.d/accounts.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  dbhub:
+    image: bytebase/dbhub:2.3.0
+    command: ["--transport", "stdio", "--config", "/etc/dbhub.toml"]
+    volumes:
+      - ./dbhub.toml:/etc/dbhub.toml:ro
+    profiles: ["mcp"]
+
+networks:
+  default:
+    internal: true
